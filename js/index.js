@@ -15,6 +15,16 @@ let alexandriaFont = document.getElementById("alexandriaFont");
 let tajawalFont = document.getElementById("tajawalFont");
 let cairoFont = document.getElementById("cairoFont");
 let scrollBehavior = document.getElementById("scroll-to-top");
+let navLinks = document.querySelectorAll(".nav-links a");
+let header = document.getElementById("header")
+let carousel = document.getElementById("testimonials-carousel")
+let cards = carousel.querySelectorAll(".testimonial-card")
+let nextBtn = document.getElementById("next-testimonial")
+let prevBtn = document.getElementById("prev-testimonial")
+let indicators = document.querySelectorAll(".carousel-indicator")
+let indicatorsContainer = indicators[0].parentElement
+let currentIndex = 0
+let visibleCards = 3
 function themeToggle() {
   if (themeState.classList.contains("dark")) {
     themeState.classList.remove("dark");
@@ -1061,3 +1071,127 @@ document.addEventListener("scroll", function () {
     });
   });
 });
+function scrollSpy() {
+
+  let currentSection = ""
+
+  for (let i = 0; i < navLinks.length; i++) {
+
+    let sectionId = navLinks[i].getAttribute("href")
+    let section = document.querySelector(sectionId)
+
+    if (section.getBoundingClientRect().top <= header.offsetHeight + 5) {
+
+      currentSection = sectionId
+
+    }
+  }
+
+  for (let i = 0; i < navLinks.length; i++) {
+
+    navLinks[i].classList.remove("active")
+
+    if (navLinks[i].getAttribute("href") == currentSection) {
+
+      navLinks[i].classList.add("active")
+
+    }
+  }
+}
+
+window.addEventListener("scroll", scrollSpy)
+
+scrollSpy()
+for (let i = indicators.length; i < cards.length; i++) {
+
+  let newIndicator = indicators[1].cloneNode(true)
+
+  newIndicator.setAttribute("data-index", i)
+  newIndicator.setAttribute("aria-label", `التوصية ${i + 1}`)
+
+  indicatorsContainer.appendChild(newIndicator)
+}
+
+indicators = indicatorsContainer.querySelectorAll(".carousel-indicator")
+
+function responsiveCarousel() {
+
+  if (window.innerWidth >= 1024) {
+    visibleCards = 3
+  }
+
+  else if (window.innerWidth >= 640) {
+    visibleCards = 2
+  }
+
+  else {
+    visibleCards = 1
+  }
+
+  if (currentIndex > cards.length - visibleCards) {
+    currentIndex = cards.length - visibleCards
+  }
+
+  moveCarousel()
+}
+
+function moveCarousel() {
+
+  let cardWidth = 100 / visibleCards
+
+  carousel.style.transform =
+    `translateX(${currentIndex * cardWidth}%)`
+
+  for (let i = 0; i < indicators.length; i++) {
+
+    indicators[i].hidden = i > cards.length - visibleCards
+
+    indicators[i].classList.remove("bg-accent")
+    indicators[i].classList.add("bg-slate-400", "dark:bg-slate-600")
+    indicators[i].setAttribute("aria-selected", "false")
+
+  }
+
+  indicators[currentIndex].classList.remove(
+    "bg-slate-400", "dark:bg-slate-600"
+  )
+
+  indicators[currentIndex].classList.add("bg-accent")
+  indicators[currentIndex].setAttribute("aria-selected", "true")
+}
+
+nextBtn.addEventListener("click", function () {
+
+  currentIndex++
+
+  if (currentIndex > cards.length - visibleCards) {
+    currentIndex = 0
+  }
+
+  moveCarousel()
+})
+
+prevBtn.addEventListener("click", function () {
+
+  currentIndex--
+
+  if (currentIndex < 0) {
+    currentIndex = cards.length - visibleCards
+  }
+
+  moveCarousel()
+})
+for (let i = 0; i < indicators.length; i++) {
+
+  indicators[i].addEventListener("click", function () {
+
+    currentIndex = i
+
+    moveCarousel()
+
+  })
+}
+
+window.addEventListener("resize", responsiveCarousel)
+
+responsiveCarousel()

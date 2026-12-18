@@ -3820,3 +3820,6 @@
   .orangeColor{
     background-color: orange;
   }
+  .active{
+    color: var(--color-primary) !important;
+  }
